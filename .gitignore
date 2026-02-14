@@ -1,0 +1,17 @@
+# Build artifacts
+*.o
+*.bin
+*.map
+*.elf
+
+# Oscar64 intermediate files
+*.asm
+*.int
+*.lbl
+
+# Compiler version/date stamps
+*.version
+*.date
+
+# macOS
+.DS_Store

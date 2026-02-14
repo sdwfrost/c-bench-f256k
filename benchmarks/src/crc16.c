@@ -1,0 +1,60 @@
+#include "out.h"
+#include "crc_data.h"
+
+unsigned int CRC16(const unsigned char *data, unsigned int length)
+{
+    /* CRC-16/XMODEM */
+    unsigned int crc;
+    unsigned char extract;
+    unsigned int i;
+    unsigned char j;
+
+    crc = 0;
+    for (i = 0; i < length; i++)
+    {
+        extract = *data;
+        crc ^= (extract << 8);
+
+        for (j = 8; j; j--)
+        {
+            if ((crc & 0x8000) != 0)
+                crc = (crc << 1) ^ 0x1021;
+            else
+                crc <<= 1;
+        }
+        data++;
+    }
+    return crc;
+}
+
+static unsigned int crc;
+
+void benchmark(void)
+{
+    crc = CRC16(crc_data_buf, CRC_DATA_SIZE);
+}
+
+void benchmark_name(void)
+{
+    print("crc16.c" NEWLINE);
+    print("Calculates the CRC16 of an 8KB data buffer" NEWLINE);
+    crc_data_init();
+}
+
+#define EXPECTED 0x8872
+
+unsigned char benchmark_check(void)
+{
+    print("CRC16=");
+    print_hex(crc, 4);
+
+    if (crc == EXPECTED)
+    {
+        print(" [OK]");
+        return 0;
+    }
+
+    print(" [FAIL] - expected ");
+    print_hex(EXPECTED, 4);
+    return 1;
+}
